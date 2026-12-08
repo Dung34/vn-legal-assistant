@@ -1,0 +1,13 @@
+[project]
+name = "vnlegal-common"
+version = "0.1.0"
+description = "Phần dùng chung: config, schema văn bản, chuẩn hóa số hiệu"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.7", "pydantic-settings>=2.3", "pyyaml>=6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vnlegal_common"]

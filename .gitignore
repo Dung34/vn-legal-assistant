@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+
+# Secrets
+.env
+
+# Data: tải về bằng script, không commit
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# Kết quả chạy eval có thể lớn; REPORT.md vẫn commit
+projects/*/evals/**/results/raw/
+
+# Fine-tune / model weights
+*.safetensors
+*.bin
+wandb/
+checkpoints/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

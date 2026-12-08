@@ -1,0 +1,33 @@
+[project]
+name = "vn-legal-assistant"
+version = "0.1.0"
+description = "Trợ lý tra cứu văn bản pháp luật Việt Nam: 6 dự án trên một hệ thống"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+
+# uv workspace: `uv sync --all-packages`
+[tool.uv.workspace]
+members = ["libs/*", "projects/*"]
+
+[tool.uv.sources]
+vnlegal-common = { workspace = true }
+vnlegal-eval = { workspace = true }
+vnlegal-kg = { workspace = true }
+vnlegal-agent = { workspace = true }
+vnlegal-gateway = { workspace = true }
+vnlegal-redteam = { workspace = true }
+vnlegal-distill = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["libs", "projects"]
+addopts = "-q --import-mode=importlib"

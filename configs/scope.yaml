@@ -1,0 +1,15 @@
+# Phạm vi dữ liệu để bắt đầu. Chưa chốt lĩnh vực: điền domain rồi chạy scripts/download_data.py
+domain: null            # ví dụ: lao-dong | dat-dai | thue
+max_documents: 3000     # bắt đầu vài nghìn văn bản, không nạp cả 573k
+sample_for_validity_check: 100   # số văn bản đối chiếu hiệu lực với vbpl.vn
+
+datasets:
+  thuvienphapluat:
+    hf_repo_prefix: tmquan/thuvienphapluat-vn   # kiểm tra tên repo chính xác trên Hugging Face
+    use_for: [corpus, golden_set_source, distill_train]
+  vlegal_bench:
+    hf_repo: CMC-OPENAI/VLegal-Bench
+    use_for: [eval_only]   # KHÔNG BAO GIỜ đưa vào train
+  vietnamese_legal_qa:
+    hf_repo: thangvip/vietnamese-legal-qa
+    use_for: [cross_check]
