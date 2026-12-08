@@ -1,12 +1,32 @@
-# Phạm vi dữ liệu để bắt đầu. Chưa chốt lĩnh vực: điền domain rồi chạy scripts/download_data.py
-domain: null            # ví dụ: lao-dong | dat-dai | thue
+# Phạm vi dữ liệu để bắt đầu.
+# Chọn đất đai (2026-12-08): VLegal-Bench có ~68 câu truy xuất (task 3.1) về đất đai,
+# so với ~12 câu của lao động; chuyển giao Luật Đất đai 2013 -> 2024 là bài toán hiệu lực chính.
+domain: dat-dai
 max_documents: 3000     # bắt đầu vài nghìn văn bản, không nạp cả 573k
 sample_for_validity_check: 100   # số văn bản đối chiếu hiệu lực với vbpl.vn
 
+# Nhãn lĩnh vực trong từng bộ (hai bộ ghi khác nhau)
+filters:
+  hdpl_area: ["Bất động sản"]          # cột `area` của bộ hỏi đáp: 4.424 câu
+  vbpl_legal_area: ["Bat dong san"]    # cột `legal_area` của kho văn bản (slug không dấu): 29.896 văn bản
+
+# Mốc hiệu lực dùng để gán câu hỏi vào luật cũ/mới theo ngày đăng (cần xác minh trên vbpl.vn)
+validity_milestones:
+  - law: Luật Đất đai
+    old: "45/2013/QH13"
+    new: "31/2024/QH15"
+    new_effective_date: 2024-08-01
+
 datasets:
-  thuvienphapluat:
-    hf_repo_prefix: tmquan/thuvienphapluat-vn   # kiểm tra tên repo chính xác trên Hugging Face
-    use_for: [corpus, golden_set_source, distill_train]
+  vbpl:
+    hf_repo: tmquan/thuvienphapluat-vn-vbpl    # 573.851 văn bản, config `documents`
+    use_for: [corpus]
+  hdpl:
+    hf_repo: tmquan/thuvienphapluat-vn-hdpl    # 109.543 câu hỏi đáp, config `documents`
+    use_for: [golden_set_source, distill_train]
+  tnpl:
+    hf_repo: tmquan/thuvienphapluat-vn-tnpl    # thuật ngữ
+    use_for: [glossary]
   vlegal_bench:
     hf_repo: CMC-OPENAI/VLegal-Bench
     use_for: [eval_only]   # KHÔNG BAO GIỜ đưa vào train

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt golden set đất đai</title>
+<style>
+  :root {
+    --bg: #f6f6f3; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e2e2dc;
+    --keep: #2f7d4f; --drop: #b3412f; --edit: #a86b00; --accent: #2b5c9e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 20px; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select, input[type=search] { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  input[type=search] { cursor: text; min-width: 220px; }
+  button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; flex: 1; min-width: 160px; display: flex; }
+  .progress span { display: block; height: 100%; }
+  .stat { color: var(--muted); font-size: 13px; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px 20px 80px; }
+  .empty { text-align: center; color: var(--muted); padding: 80px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+  .card.active { outline: 2px solid var(--accent); }
+  .card.keep { border-left-color: var(--keep); }
+  .card.drop { border-left-color: var(--drop); opacity: .6; }
+  .card.edit { border-left-color: var(--edit); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--muted); align-items: center; }
+  .badge { font-size: 12px; padding: 1px 8px; border-radius: 10px; color: #fff; font-weight: 600; }
+  .b-tra_mot_dieu { background: #2b5c9e; } .b-nhieu_buoc { background: #6a4c9c; }
+  .b-hieu_luc { background: #a86b00; } .b-ngoai_pham_vi { background: #6b6b66; }
+  .q { font-size: 16px; margin: 8px 0 10px; white-space: pre-wrap; }
+  .refs { margin: 6px 0; font-size: 14px; }
+  .refs b { display: inline-block; min-width: 150px; color: var(--muted); font-weight: 500; }
+  .ref { display: inline-block; background: #eef2f8; border-radius: 4px; padding: 0 6px; margin: 2px 4px 2px 0; }
+  .ref.guess { background: #fff3d6; }
+  .ref.old { background: #f8e4e0; text-decoration: line-through; }
+  .warn { color: var(--edit); font-size: 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: flex-start; }
+  .actions button.keep.on { background: var(--keep); border-color: var(--keep); }
+  .actions button.drop.on { background: var(--drop); border-color: var(--drop); }
+  .actions button.edit.on { background: var(--edit); border-color: var(--edit); }
+  .actions input, .actions textarea { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; flex: 1; min-width: 220px; }
+  .actions textarea { min-height: 34px; resize: vertical; }
+  a { color: var(--accent); }
+  .help { font-size: 12px; color: var(--muted); }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-size: 11px; background: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Duyệt golden set đất đai</h1>
+  <div class="row">
+    <label><button onclick="document.getElementById('file').click()">Mở file .jsonl</button>
+      <input id="file" type="file" accept=".jsonl,.json" hidden></label>
+    <span id="fname" class="stat">Chưa mở file (candidates.jsonl hoặc reserve.jsonl)</span>
+    <span style="flex:1"></span>
+    <button id="export" disabled>Tải file đã duyệt</button>
+  </div>
+  <div class="row" style="margin-top:8px" id="tabs"></div>
+  <div class="row" style="margin-top:8px">
+    <select id="status">
+      <option value="">Mọi trạng thái</option>
+      <option value="pending">Chưa duyệt</option>
+      <option value="keep">Giữ</option>
+      <option value="edit">Sửa</option>
+      <option value="drop">Bỏ</option>
+    </select>
+    <label class="stat"><input type="checkbox" id="guessOnly"> Chỉ câu có điều luật ghép theo tên+ngày</label>
+    <input type="search" id="q" placeholder="Tìm trong câu hỏi, số hiệu…">
+    <div class="progress" id="bar"></div>
+    <span class="stat" id="count"></span>
+  </div>
+  <div class="help" style="margin-top:6px">
+    Phím tắt: <kbd>j</kbd>/<kbd>k</kbd> câu sau/trước · <kbd>1</kbd> giữ · <kbd>2</kbd> sửa · <kbd>3</kbd> bỏ · <kbd>0</kbd> về chưa duyệt.
+    Kết quả duyệt tự lưu trong trình duyệt; bấm "Tải file đã duyệt" để lưu ra file.
+  </div>
+</header>
+<main id="list"><div class="empty">Bấm "Mở file .jsonl" và chọn <code>candidates.jsonl</code> trong cùng thư mục.</div></main>
+
+<script>
+const CAT = {
+  tra_mot_dieu: "Tra một điều", nhieu_buoc: "Nhiều bước",
+  hieu_luc: "Hiệu lực", ngoai_pham_vi: "Ngoài phạm vi",
+};
+let cases = [], fileName = "", tab = "", active = 0, visible = [];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const storeKey = () => "golden-review:" + fileName;
+
+function refText(x) {
+  return `Điều ${x.dieu}${x.khoan ? " khoản " + x.khoan : ""}${x.diem ? " điểm " + x.diem : ""} ${x.so_hieu}`;
+}
+
+$("file").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  fileName = f.name;
+  const text = await f.text();
+  cases = text.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l));
+  const saved = JSON.parse(localStorage.getItem(storeKey()) || "{}");
+  for (const c of cases) {
+    c.review = Object.assign({ status: "pending", note: "", corrected_articles: "" }, c.review, saved[c.id] || {});
+  }
+  $("fname").textContent = `${fileName} · ${cases.length} câu`;
+  $("export").disabled = false;
+  active = 0;
+  render();
+});
+
+function save() {
+  const out = {};
+  for (const c of cases) out[c.id] = c.review;
+  localStorage.setItem(storeKey(), JSON.stringify(out));
+}
+
+function filtered() {
+  const q = $("q").value.trim().toLowerCase();
+  const st = $("status").value;
+  const guess = $("guessOnly").checked;
+  return cases.filter((c) => {
+    if (tab && c.category !== tab) return false;
+    if (st && c.review.status !== st) return false;
+    if (guess && !c.gold_articles.some((x) => x.resolved_by !== "same_type_document")) return false;
+    if (q) {
+      const hay = (c.question + " " + c.id + " " + [...c.gold_articles, ...c.superseded_articles].map(refText).join(" ")).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderTabs() {
+  const counts = {};
+  for (const c of cases) counts[c.category] = (counts[c.category] || 0) + 1;
+  const btn = (k, label, n) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${label} (${n})</button>`;
+  $("tabs").innerHTML = btn("", "Tất cả", cases.length) +
+    Object.keys(CAT).filter((k) => counts[k]).map((k) => btn(k, CAT[k], counts[k])).join("");
+  $("tabs").querySelectorAll("button").forEach((b) => b.onclick = () => { tab = b.dataset.tab; active = 0; render(); });
+}
+
+function renderProgress() {
+  const n = cases.length || 1;
+  const by = { keep: 0, edit: 0, drop: 0 };
+  for (const c of cases) if (by[c.review.status] !== undefined) by[c.review.status]++;
+  const done = by.keep + by.edit + by.drop;
+  $("bar").innerHTML = ["keep", "edit", "drop"].map((k) =>
+    `<span style="width:${100 * by[k] / n}%;background:var(--${k})"></span>`).join("");
+  $("count").textContent = `Đã duyệt ${done}/${cases.length} · giữ ${by.keep} · sửa ${by.edit} · bỏ ${by.drop}`;
+}
+
+function card(c, i) {
+  const r = c.review;
+  const gold = c.gold_articles.map((x) => {
+    const guess = x.resolved_by !== "same_type_document";
+    return `<span class="ref ${guess ? "guess" : ""}" title="${guess ? "Ghép theo tên luật + ngày đăng: cần kiểm tra" : "Ghép từ số hiệu trong câu trả lời gốc"}">${esc(refText(x))}</span>`;
+  }).join("") || '<span class="stat">—</span>';
+  const old = c.superseded_articles.map((x) => `<span class="ref old">${esc(refText(x))}</span>`).join("");
+  const exp = c.expected;
+  const expText = [
+    exp.must_refuse ? "phải từ chối" : null,
+    exp.must_cite ? "phải trích dẫn" : null,
+    exp.must_flag_superseded?.length ? "phải nêu đã bị thay: " + exp.must_flag_superseded.join(", ") : null,
+  ].filter(Boolean).join(" · ");
+  const needsNew = c.category === "hieu_luc" && !r.corrected_articles;
+  return `
+  <div class="card ${r.status !== "pending" ? r.status : ""} ${i === active ? "active" : ""}" data-i="${i}">
+    <div class="meta">
+      <span class="badge b-${c.category}">${CAT[c.category] || c.category}</span>
+      <b>${esc(c.id)}</b>
+      <span>đăng ${esc(c.source.published_date)}</span>
+      <span>as_of ${esc(c.as_of_date)}</span>
+      <a href="${esc(c.source.url)}" target="_blank" rel="noopener">nguồn ↗</a>
+    </div>
+    <div class="q">${esc(c.question)}</div>
+    <div class="refs"><b>Điều luật gợi ý</b>${gold}</div>
+    ${old ? `<div class="refs"><b>Luật cũ đã bị thay</b>${old}</div>` : ""}
+    <div class="refs"><b>Kỳ vọng</b>${esc(expText) || "—"}</div>
+    ${needsNew ? '<div class="warn">Câu hiệu lực: cần điền điều tương ứng của luật mới vào ô "Điều luật đúng".</div>' : ""}
+    <div class="actions">
+      <button class="keep ${r.status === "keep" ? "on" : ""}" data-act="keep">Giữ</button>
+      <button class="edit ${r.status === "edit" ? "on" : ""}" data-act="edit">Sửa</button>
+      <button class="drop ${r.status === "drop" ? "on" : ""}" data-act="drop">Bỏ</button>
+      <input data-field="corrected_articles" placeholder="Điều luật đúng, vd: Điều 137 31/2024/QH15" value="${esc(r.corrected_articles)}">
+      <textarea data-field="note" placeholder="Ghi chú">${esc(r.note)}</textarea>
+    </div>
+  </div>`;
+}
+
+function render() {
+  renderTabs();
+  renderProgress();
+  visible = filtered();
+  if (active >= visible.length) active = Math.max(0, visible.length - 1);
+  $("list").innerHTML = visible.length ? visible.map(card).join("") : '<div class="empty">Không có câu nào khớp bộ lọc.</div>';
+  $("list").querySelectorAll(".card").forEach((el) => {
+    const c = visible[+el.dataset.i];
+    el.addEventListener("click", () => { if (active !== +el.dataset.i) { active = +el.dataset.i; highlight(); } });
+    el.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => setStatus(c, b.dataset.act));
+    el.querySelectorAll("[data-field]").forEach((inp) => inp.oninput = () => {
+      c.review[inp.dataset.field] = inp.value;
+      if (inp.dataset.field === "corrected_articles" && inp.value && c.review.status === "pending") c.review.status = "edit";
+      save(); renderProgress();
+    });
+  });
+}
+
+function highlight(scroll) {
+  document.querySelectorAll(".card").forEach((el) => el.classList.toggle("active", +el.dataset.i === active));
+  if (scroll) document.querySelector(`.card[data-i="${active}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function setStatus(c, s) {
+  c.review.status = c.review.status === s ? "pending" : s;
+  save();
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+}
+
+["q", "status", "guessOnly"].forEach((id) => $(id).addEventListener("input", () => { active = 0; render(); }));
+
+document.addEventListener("keydown", (e) => {
+  if (!visible.length || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const map = { "1": "keep", "2": "edit", "3": "drop" };
+  if (e.key === "j") { active = Math.min(active + 1, visible.length - 1); highlight(true); }
+  else if (e.key === "k") { active = Math.max(active - 1, 0); highlight(true); }
+  else if (map[e.key]) { const c = visible[active]; c.review.status = map[e.key]; save(); render(); highlight(true); }
+  else if (e.key === "0") { visible[active].review.status = "pending"; save(); render(); highlight(true); }
+});
+
+$("export").onclick = () => {
+  const lines = cases.map((c) => JSON.stringify(c)).join("\n") + "\n";
+  const blob = new Blob([lines], { type: "application/jsonl" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName.replace(/\.jsonl?$/, "") + ".reviewed.jsonl";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+</script>
+</body>
+</html>

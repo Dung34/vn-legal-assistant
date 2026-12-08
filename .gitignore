@@ -32,3 +32,7 @@ checkpoints/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Golden set chứa nguyên văn câu hỏi từ bộ thuvienphapluat: chưa commit cho tới khi rõ giấy phép
+projects/p1-eval/evals/golden/*.jsonl
+projects/p1-eval/evals/golden/*.csv
