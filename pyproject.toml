@@ -2,7 +2,7 @@
 name = "vn-legal-assistant"
 version = "0.1.0"
 description = "Trợ lý tra cứu văn bản pháp luật Việt Nam: 6 dự án trên một hệ thống"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.14"
 dependencies = []
 
 [dependency-groups]

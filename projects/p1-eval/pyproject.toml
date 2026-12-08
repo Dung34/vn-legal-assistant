@@ -2,8 +2,8 @@
 name = "vnlegal-eval"
 version = "0.1.0"
 description = "Dự án 1: bộ eval pháp luật"
-requires-python = ">=3.11"
-dependencies = ["vnlegal-common", "datasets>=2.20", "numpy>=1.26", "scikit-learn>=1.5", "scipy>=1.13"]
+requires-python = ">=3.11,<3.14"
+dependencies = ["vnlegal-common"]
 
 [build-system]
 requires = ["hatchling"]

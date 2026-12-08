@@ -2,8 +2,8 @@
 name = "vnlegal-kg"
 version = "0.1.0"
 description = "Dự án 2: Knowledge Graph RAG theo hiệu lực"
-requires-python = ">=3.11"
-dependencies = ["vnlegal-common", "neo4j>=5.20", "psycopg[binary]>=3.2", "pgvector>=0.3", "fastapi>=0.111", "uvicorn>=0.30"]
+requires-python = ">=3.11,<3.14"
+dependencies = ["vnlegal-common"]
 
 [build-system]
 requires = ["hatchling"]
