@@ -6,18 +6,25 @@ Trong khi câu hỏi và trích dẫn ghi '145/2020/NĐ-CP'. Hai bên khớp the
 """
 
 import re
-import unicodedata
+
+from vnlegal_common.text.normalize import strip_accents
 
 SO_HIEU_RE = re.compile(r"\b\d{1,4}/\d{4}/[A-ZĐa-zđ0-9]+(?:-[A-ZĐa-zđ0-9]+)*")
+
+_EXPECTED_TYPES = (
+    (re.compile(r"/QH\d*$"), ("Luật", "Bộ luật")),
+    (re.compile(r"/ND-CP$"), ("Nghị định",)),
+    (re.compile(r"/(TT|TTLT)"), ("Thông tư", "Thông tư liên tịch")),
+    (re.compile(r"/NQ"), ("Nghị quyết",)),
+    (re.compile(r"/QD"), ("Quyết định",)),
+)
 
 
 def normalize_so_hieu(s: str | None) -> str | None:
     """'145/2020/NĐ-CP' -> '145/2020/ND-CP'. Trả None nếu rỗng."""
     if not s:
         return None
-    s = s.strip().replace("Đ", "D").replace("đ", "d")
-    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
-    return re.sub(r"\s+", "", s.upper())
+    return re.sub(r"\s+", "", strip_accents(s.strip()).upper())
 
 
 def doc_number_matches(doc_number: str | None, so_hieu: str | None) -> bool:
@@ -29,5 +36,18 @@ def doc_number_matches(doc_number: str | None, so_hieu: str | None) -> bool:
 
 
 def extract_so_hieu(text: str) -> list[str]:
-    """Lấy các số hiệu xuất hiện trong một đoạn văn (vd đáp án VLegal-Bench)."""
     return list(dict.fromkeys(m.group(0) for m in SO_HIEU_RE.finditer(text or "")))
+
+
+def expected_doc_types(so_hieu: str) -> tuple[str, ...]:
+    """Loại văn bản suy từ ký hiệu: '/QH15' -> Luật, '/NĐ-CP' -> Nghị định."""
+    key = normalize_so_hieu(so_hieu) or ""
+    for pattern, types in _EXPECTED_TYPES:
+        if pattern.search(key):
+            return types
+    return ()
+
+
+def is_local(so_hieu: str) -> bool:
+    """Văn bản địa phương đánh số riêng theo tỉnh, nên một số hiệu có thể ứng với nhiều tỉnh."""
+    return bool(re.search(r"HDND|UBND", normalize_so_hieu(so_hieu) or ""))

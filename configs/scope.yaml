@@ -10,12 +10,28 @@ filters:
   hdpl_area: ["Bất động sản"]          # cột `area` của bộ hỏi đáp: 4.424 câu
   vbpl_legal_area: ["Bat dong san"]    # cột `legal_area` của kho văn bản (slug không dấu): 29.896 văn bản
 
-# Mốc hiệu lực dùng để gán câu hỏi vào luật cũ/mới theo ngày đăng (cần xác minh trên vbpl.vn)
-validity_milestones:
-  - law: Luật Đất đai
-    old: "45/2013/QH13"
-    new: "31/2024/QH15"
-    new_effective_date: 2024-08-01
+# Ngày luật đất đai hiện hành có hiệu lực: câu hỏi đăng trước mốc này dựa trên luật cũ
+current_law_from: 2024-08-01
+
+# Các phiên bản của luật chính, theo ngày bắt đầu hiệu lực (cần xác minh trên vbpl.vn).
+# Dùng để tra số hiệu từ tên luật + ngày, và biết văn bản nào bị văn bản hiện hành thay thế.
+laws:
+  - name: Luật Đất đai
+    versions:
+      - {so_hieu: "13/2003/QH11", effective: 2004-07-01}
+      - {so_hieu: "45/2013/QH13", effective: 2014-07-01}
+      - {so_hieu: "31/2024/QH15", effective: 2024-08-01}
+  - name: Luật Nhà ở
+    versions:
+      - {so_hieu: "65/2014/QH13", effective: 2015-07-01}
+      - {so_hieu: "27/2023/QH15", effective: 2024-08-01}
+  - name: Luật Kinh doanh bất động sản
+    versions:
+      - {so_hieu: "66/2014/QH13", effective: 2015-07-01}
+      - {so_hieu: "29/2023/QH15", effective: 2024-08-01}
+  - name: Bộ luật Dân sự
+    versions:
+      - {so_hieu: "91/2015/QH13", effective: 2017-01-01}
 
 datasets:
   vbpl:

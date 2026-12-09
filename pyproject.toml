@@ -7,8 +7,6 @@ dependencies = []
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
-# script chuẩn bị dữ liệu: uv sync --group data
-data = ["duckdb>=1.1"]
 
 # uv workspace: `uv sync --all-packages`
 [tool.uv.workspace]
@@ -16,6 +14,8 @@ members = ["libs/*", "projects/*"]
 
 [tool.uv.sources]
 vnlegal-common = { workspace = true }
+vnlegal-dataprep = { workspace = true }
+vnlegal-rag = { workspace = true }
 vnlegal-eval = { workspace = true }
 vnlegal-kg = { workspace = true }
 vnlegal-agent = { workspace = true }

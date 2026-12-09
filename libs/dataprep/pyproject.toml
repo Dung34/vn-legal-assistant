@@ -1,0 +1,13 @@
+[project]
+name = "vnlegal-dataprep"
+version = "0.1.0"
+description = "Chuẩn bị dữ liệu: tải kho, lọc VLegal-Bench, chọn kho đất đai, lọc golden set ứng viên"
+requires-python = ">=3.11,<3.14"
+dependencies = ["vnlegal-common", "duckdb>=1.1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vnlegal_dataprep"]

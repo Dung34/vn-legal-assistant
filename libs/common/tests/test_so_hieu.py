@@ -1,4 +1,17 @@
-from vnlegal_common.so_hieu import doc_number_matches, extract_so_hieu, normalize_so_hieu
+from vnlegal_common.so_hieu import (
+    doc_number_matches,
+    expected_doc_types,
+    extract_so_hieu,
+    is_local,
+    normalize_so_hieu,
+)
+
+
+def test_expected_doc_types_and_local():
+    assert expected_doc_types("31/2024/QH15") == ("Luật", "Bộ luật")
+    assert expected_doc_types("103/2024/NĐ-CP") == ("Nghị định",)
+    assert is_local("12/2025/NQ-HĐND")
+    assert not is_local("31/2024/QH15")
 
 
 def test_normalize():

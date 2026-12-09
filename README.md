@@ -15,6 +15,8 @@
 
 ## Cấu trúc
 
+Kiến trúc chi tiết và vai trò từng thành phần: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ```
 libs/common/        config, schema chung (ArticleRef = đơn vị so khớp ở cấp điều)
 projects/p1..p6/    mỗi dự án một package Python + README có ship gate

@@ -1,0 +1,13 @@
+[project]
+name = "vnlegal-rag"
+version = "0.1.0"
+description = "Hệ thống được đo: chia đoạn văn bản và các bộ truy hồi (BM25, vector)"
+requires-python = ">=3.11,<3.14"
+dependencies = ["vnlegal-common", "duckdb>=1.1", "bm25s>=0.2", "numpy>=1.26"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vnlegal_rag"]
